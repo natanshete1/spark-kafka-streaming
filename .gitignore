@@ -1,0 +1,11 @@
+# .gitignore
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+*.log
+.env
+
+# Spark warehouse
+spark-warehouse/
+metastore_db/
