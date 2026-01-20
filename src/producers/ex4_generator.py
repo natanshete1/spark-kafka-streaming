@@ -1,44 +1,57 @@
-import sys
-import os
-import json
 import time
 import random
+import uuid
+from datetime import datetime
 from kafka import KafkaProducer
+import json
 
-# --- שורות הקסם לתיקון הייבוא ---
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(current_dir))
-sys.path.append(parent_dir)
-# -------------------------------
+# --- settings ---
 
-from src.utils.spark_config import get_spark_session
+KAFKA_SERVER = "course-kafka:9092" 
+TOPIC_NAME = "samples"
 
-# קריאה חד פעמית מהספארק
-spark = get_spark_session("EX4_Reader")
-cars = spark.read.parquet("s3a://spark/data/dims/cars").collect()
-spark.stop()
+def get_producer():
+    try:
+        producer = KafkaProducer(
+            bootstrap_servers=[KAFKA_SERVER],
+            value_serializer=lambda x: json.dumps(x).encode('utf-8')
+        )
+        print(f"Connected successfully to Kafka at {KAFKA_SERVER}")
+        return producer
+    except Exception as e:
+        print(f"Error connecting to Kafka: {e}")
+        return None
 
-producer = KafkaProducer(
-    bootstrap_servers='kafka:9092',
-    value_serializer=lambda v: json.dumps(v).encode('utf-8')
-)
+def generate_data():
+    producer = get_producer()
+    if not producer:
+        return
 
-topic = "sensors-sample"
-print(f"Generating data to {topic}...")
+    print("Starting to generate traffic data...")
+    
+    try:
+        while True:
+            # יצירת באץ' של נתונים ( 20 רכבים בכל שנייה)
+            for _ in range(20):
+                event = {
+                    "event_id": str(uuid.uuid4()),
+                    "event_time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "car_id": random.randint(1, 20), # צריך להתאים ל-IDs שיצרנו ב-Setup
+                    "speed": random.randint(0, 200),
+                    "rpm": random.randint(0, 8000),
+                    "gear": random.randint(1, 6)
+                }
+                
+                # שליחה לקפקא
+                producer.send(TOPIC_NAME, value=event)
+            
+            print(f"Sent batch of 20 events to '{TOPIC_NAME}'")
+            time.sleep(1) # המתנה של שנייה בין באץ' לבאץ'
+            
+    except KeyboardInterrupt:
+        print("Stopping generator...")
+    finally:
+        producer.close()
 
-try:
-    while True:
-        current_time = time.strftime("%Y-%m-%d %H:%M:%S")
-        for car in cars:
-            event = {
-                "event_id": str(random.randint(100000, 999999)),
-                "event_time": current_time,
-                "car_id": car["car_id"],
-                "speed": random.randint(0, 200),
-                "rpm": random.randint(0, 8000),
-                "gear": random.randint(1, 7)
-            }
-            producer.send(topic, event)
-        time.sleep(1)
-except KeyboardInterrupt:
-    print("Stopped.")
+if __name__ == "__main__":
+    generate_data()

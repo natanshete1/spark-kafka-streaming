@@ -1,11 +1,29 @@
-# .gitignore
+# --- Python Basics ---
 __pycache__/
+*.py[cod]
 *.pyc
-.ipynb_checkpoints/
-.vscode/
-*.log
-.env
 
-# Spark warehouse
+# --- Virtual Environment (חשוב מאוד!) ---
+.venv/
+env/
+venv/
+
+# --- IDE Settings ---
+.vscode/
+.idea/
+
+# --- Spark & Data ---
 spark-warehouse/
 metastore_db/
+derby.log
+*.log
+
+# --- Jupyter Notebooks ---
+.ipynb_checkpoints/
+
+# --- OS Files (Mac/Windows) ---
+.DS_Store
+Thumbs.db
+
+# --- Security (Secrets) ---
+.env

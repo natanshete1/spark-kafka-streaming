@@ -1,10 +1,10 @@
 import sys
 import os
-# --- שורות הקסם לתיקון הייבוא ---
+
 current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(os.path.dirname(current_dir)) # הולך אחורה לתיקייה הראשית
+parent_dir = os.path.dirname(os.path.dirname(current_dir)) 
 sys.path.append(parent_dir)
-# -------------------------------
+
 
 from src.utils.spark_config import get_spark_session
 from pyspark.sql import types as T
