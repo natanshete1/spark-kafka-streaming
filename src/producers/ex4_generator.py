@@ -8,7 +8,7 @@ import json
 # --- settings ---
 
 KAFKA_SERVER = "course-kafka:9092" 
-TOPIC_NAME = "samples"
+TOPIC_NAME = "cars"
 
 def get_producer():
     try:

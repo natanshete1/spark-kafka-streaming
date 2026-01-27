@@ -34,7 +34,7 @@ input_schema = T.StructType([
 raw_df = spark.readStream \
     .format("kafka") \
     .option("kafka.bootstrap.servers", KAFKA_SERVERS) \
-    .option("subscribe", "samples") \
+    .option("subscribe", "cars") \
     .option("startingOffsets", "latest") \
     .load()
 
